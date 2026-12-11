@@ -15,7 +15,7 @@ app = Flask(__name__, static_folder="static")
 
 TYPE_LABELS = {
     "A": "直接查詢型（法條庫）",
-    "B": "爭議解釋型（書籍庫＋法條庫）",
+    "B": "爭議解釋型（書籍庫＋法條庫＋判決庫）",
     "out_of_scope": "超出服務範疇",
     "no_law": "現行法規無明確規定",
 }

@@ -396,7 +396,7 @@
       <div class="step-num">3</div>
       <div class="step-text">
         <strong>檢索</strong>
-        <span>A型查法條庫；B型查書籍庫＋法條庫</span>
+        <span>A型查法條庫；B型查書籍庫＋法條庫＋判決庫</span>
         <span class="step-result"></span>
       </div>
     </div>
@@ -428,6 +428,10 @@
       📚 <strong>書籍庫</strong><br>
       勞工法教授著作 5 本（條文解釋、案例分析、實務見解）
     </div>
+    <div class="source-item">
+      ⚖️ <strong>判決庫</strong><br>
+      法院勞資爭議判決（承攬認定、競業禁止、資遣、職災等），標示確定或非終局
+    </div>
 
     <hr />
     <div class="source-item" style="font-size:11px;">
@@ -443,7 +447,7 @@
       <div class="empty-state" id="emptyState">
         <div class="icon">⚖️</div>
         <h3>您好，我是HR勞動法規查詢AI</h3>
-        <p>請用自然語言提問，我將從法條庫與學術著作中為您查詢準確的勞工法規資訊。</p>
+        <p>請用自然語言提問，我將從法條庫、學術著作與法院判決中為您查詢準確的勞工法規資訊。</p>
         <div class="example-qs">
           <button class="example-q" onclick="sendExample(this)">特休假幾天？計算方式是什麼？</button>
           <button class="example-q" onclick="sendExample(this)">加班費如何計算？</button>
@@ -475,7 +479,7 @@
       <tr><td>系統名稱</td><td>企業HR勞動法規查詢AI</td></tr>
       <tr><td>RAG 架構</td><td>Advanced RAG + Modular RAG 路由設計</td></tr>
       <tr><td>Embedding</td><td>BAAI/bge-m3（本地）</td></tr>
-      <tr><td>向量資料庫</td><td>ChromaDB（法條庫＋書籍庫）</td></tr>
+      <tr><td>向量資料庫</td><td>ChromaDB（法條庫＋書籍庫＋判決庫）</td></tr>
       <tr><td>LLM</td><td>Claude Opus 4.8</td></tr>
       <tr><td>前端框架</td><td>原生 HTML / CSS / JavaScript</td></tr>
       <tr><td>後端框架</td><td>Flask</td></tr>
@@ -498,6 +502,9 @@
   }
 
   function handleKey(e) {
+    // Enter that confirms an IME candidate (注音、拼音...) must not send.
+    // keyCode 229 covers Safari, which fires compositionend before keydown.
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       sendMessage();
@@ -674,7 +681,7 @@
         if (ev.status === "running") setStep("step-retrieve","running","檢索中…");
         else setStep("step-retrieve","done", ev.scope === "laws"
           ? `查到 ${ev.count} 筆（法條庫）`
-          : `查到 ${ev.count} 筆（書籍庫＋法條庫）`);
+          : `查到 ${ev.count} 筆（書籍庫＋法條庫＋判決庫）`);
         break;
       case "confidence":
         if (ev.status === "running") setStep("step-confidence","running","評估中…");
