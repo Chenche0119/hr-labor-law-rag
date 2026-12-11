@@ -27,6 +27,7 @@ from src.config import (
 )
 from src.guardrail import check_scope
 from src.judgments import cited_law_sources
+from src.llm import create_message
 from src.router import route
 
 load_dotenv(Path(__file__).parent.parent / ".env")
@@ -100,15 +101,13 @@ class RAGEngine:
     def _llm(
         self, system: str, user: str, *, max_tokens: int, thinking: bool = False
     ) -> str:
-        kwargs = {}
-        if thinking:
-            kwargs["thinking"] = {"type": "adaptive"}
-        resp = self.client.messages.create(
+        resp = create_message(
+            self.client.messages.create,
+            thinking=thinking,
             model=LLM_MODEL,
             max_tokens=max_tokens,
             system=system,
             messages=[{"role": "user", "content": user}],
-            **kwargs,
         )
         return "".join(b.text for b in resp.content if b.type == "text")
 
