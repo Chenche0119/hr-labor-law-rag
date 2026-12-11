@@ -74,7 +74,7 @@ flowchart TD
     Q["使用者問題"] --> G{"Guardrail（check_scope · LLM）<br/>是否屬台灣勞工法範疇？"}
     G -->|否| OOS["超出服務範疇<br/>(out_of_scope)"]
     G -->|是| R{"Router（route · LLM）<br/>A 型 or B 型？"}
-    R -->|"A 直接查詢"| EA["Embedding (bge-m3) ＋ 檢索<br/>法條庫（280 條）→ Top-5"]
+    R -->|"A 直接查詢"| EA["Embedding (bge-m3) ＋ 檢索<br/>法條庫（386 條）→ Top-5"]
     R -->|"B 爭議解釋"| EB["Embedding (bge-m3) ＋ 檢索<br/>書籍庫（5 本）Top-5 ＋ 法條庫 Top-2<br/>判決庫（99 件）Top-3 ＋ 判決引用法條"]
     EA --> C{"信心門檻<br/>cosine 距離 ≤ 0.5？"}
     C -->|否| NL["無明確規定<br/>(no_law)"]
@@ -93,7 +93,7 @@ flowchart LR
         E --> GR["guardrail.py"]
         E --> RT["router.py"]
         E --> EMB["bge-m3<br/>本地嵌入"]
-        E --> DB[("ChromaDB<br/>法條庫 280 條 ＋ 書籍庫 5 本 ＋ 判決庫 99 件")]
+        E --> DB[("ChromaDB<br/>法條庫 386 條 ＋ 書籍庫 5 本 ＋ 判決庫 99 件")]
     end
     U <-->|"HTTP / SSE"| S
     E -->|"Anthropic API"| LLM["Claude Opus 4.8"]
@@ -126,12 +126,13 @@ flowchart LR
 
 ### 法條庫
 
-從[全國法規資料庫](https://law.moj.gov.tw)自動下載以下四部法規：
+從[全國法規資料庫](https://law.moj.gov.tw)自動下載以下法規，共 386 條：
 
 - 勞動基準法
 - 勞工退休金條例
 - 性別平等工作法
 - 勞工保險條例
+- 民法（僅收錄僱傭第 482 至 489 條、承攬第 490 至 514 條、委任第 528 至 552 條，用來回答「委任、承攬與僱傭如何區分」，也是判決常引用的條文）
 
 ### 書籍庫（需自行準備）
 
@@ -234,7 +235,7 @@ cp .env.example .env
 **4. 下載法條並建立向量索引**
 
 ```bash
-# 下載 4 部勞工法規（約 10 秒）
+# 下載法規：4 部勞工法規與民法的僱傭、承攬、委任條文（約 10 秒）
 uv run python scripts/download_laws.py
 
 # 建立 ChromaDB 向量索引（首次約 1~2 分鐘）

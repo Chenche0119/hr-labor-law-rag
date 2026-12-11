@@ -46,6 +46,13 @@ TARGET_LAWS = [
     {"name": "勞工退休金條例", "pcode": "N0030020"},
     {"name": "性別平等工作法", "pcode": "N0030014"},
     {"name": "勞工保險條例", "pcode": "N0050001"},
+    # Only the contract types that labor disputes turn on (僱傭 482-489,
+    # 承攬 490-514, 委任 528-552); the whole code is ~1,200 articles.
+    {
+        "name": "民法",
+        "pcode": "B0000001",
+        "article_ranges": [(482, 489), (490, 514), (528, 552)],
+    },
 ]
 HTTP_HEADERS = {
     "User-Agent": (

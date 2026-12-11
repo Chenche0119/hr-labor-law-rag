@@ -71,7 +71,7 @@ uv run --no-project --with pytest python -m pytest tests -q
 
 ## 更新程式碼後
 
-判決資料或索引邏輯有更新時，`chroma_db/` 不會自動跟著變，要重建索引並重啟：
+判決資料、法條範圍或索引邏輯有更新時，`chroma_db/` 與 `data/laws/` 不會自動跟著變，要重新下載法條、重建索引並重啟：
 
 ```bash
 git pull
@@ -80,6 +80,7 @@ git pull
 Docker：
 
 ```bash
+docker compose exec app uv run python scripts/download_laws.py
 docker compose exec app uv run python scripts/build_index.py
 docker compose restart app
 ```
@@ -87,9 +88,12 @@ docker compose restart app
 uv：停掉伺服器（`Ctrl+C`），再執行：
 
 ```bash
+uv run python scripts/download_laws.py
 uv run python scripts/build_index.py
 uv run python server.py
 ```
+
+2026-12 的更新補進了民法僱傭、承攬、委任條文，並修正舊爬蟲漏抓與截斷部分條文的問題（法條由 280 條增為 386 條）。還沒重新下載的話，問「委任與僱傭的區別」會說資料裡沒有民法第 528 條。
 
 ## 結束
 

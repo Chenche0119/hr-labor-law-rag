@@ -19,9 +19,46 @@ def fetch_html(pcode: str) -> str:
         return resp.read().decode("utf-8")
 
 
+_ROW = re.compile(
+    r'<div class="row">(.*?)(?=<div class="row">|<div class="h\d|\Z)', re.S
+)
+_ROW_NO = re.compile(r'<a [^>]*name="(\d+(?:-\d+)?)"[^>]*>')
+_ROW_BODY = re.compile(r'class="law-article"[^>]*>(.*)', re.S)
+
+
+def parse_rows(html: str, law_name: str) -> list[dict]:
+    """Parse the current law.moj.gov.tw layout: one ``row`` div per article.
+
+    The article number comes from the anchor's name attribute ("84-1").
+    Repealed articles (body is only 刪除) are skipped.
+    """
+    articles = []
+    for row in _ROW.findall(html):
+        no = _ROW_NO.search(row)
+        body = _ROW_BODY.search(row)
+        if not no or not body:
+            continue
+        lines = re.findall(r"<div[^>]*>([^<]*)</div>", body.group(1))
+        text = " ".join(line.strip() for line in lines if line.strip())
+        if not text or re.fullmatch(r"[（(]?刪除[）)]?", text):
+            continue
+        art_no = no.group(1)
+        articles.append(
+            {
+                "law_name": law_name,
+                "article_no": art_no,
+                "content": f"第{art_no}條 {text}",
+                "source": f"{law_name}第{art_no}條",
+            }
+        )
+    return articles
+
+
 def parse_articles(html: str, law_name: str) -> list[dict]:
     """Parse article numbers and bodies from the HTML."""
-    articles = []
+    articles = parse_rows(html, law_name)
+    if articles:
+        return articles
 
     # Strip script/style
     html = re.sub(r"<script[^>]*>.*?</script>", "", html, flags=re.S)
@@ -71,6 +108,12 @@ def parse_articles(html: str, law_name: str) -> list[dict]:
     return articles
 
 
+def in_ranges(article_no: str, ranges: list[tuple[int, int]]) -> bool:
+    """True if the article number (e.g. "514", "84-1") falls in a range."""
+    base = int(article_no.split("-")[0])
+    return any(lo <= base <= hi for lo, hi in ranges)
+
+
 def main():
     all_articles = []
 
@@ -79,6 +122,12 @@ def main():
         try:
             html = fetch_html(law["pcode"])
             articles = parse_articles(html, law["name"])
+            if "article_ranges" in law:
+                articles = [
+                    a
+                    for a in articles
+                    if in_ranges(a["article_no"], law["article_ranges"])
+                ]
 
             if not articles:
                 print("  [WARN] no articles parsed; layout may have changed")
