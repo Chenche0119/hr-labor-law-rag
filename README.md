@@ -17,6 +17,10 @@
 
 ---
 
+> **Dialogflow CX 整合**：可將本系統作為 Dialogflow CX 的 Webhook 後端，見 [DIALOGFLOW.md](DIALOGFLOW.md)。
+
+---
+
 ## 系統畫面
 
 ```

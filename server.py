@@ -1,13 +1,15 @@
 """Flask backend: wraps the RAG engine in an HTTP API for the frontend."""
+import hmac
 import json
+import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask, Response, jsonify, request, send_from_directory
 
-from src.config import HOST, PORT
+load_dotenv(Path(__file__).parent / ".env")  # before config reads os.environ
 
-load_dotenv(Path(__file__).parent / ".env")
+from src.config import HOST, PORT  # noqa: E402
 
 app = Flask(__name__, static_folder="static")
 
@@ -83,6 +85,21 @@ def query():
         mimetype="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+@app.route("/dialogflow/webhook", methods=["POST"])
+def dialogflow_webhook():
+    """Dialogflow CX webhook (see DIALOGFLOW.md)."""
+    secret = os.getenv("WEBHOOK_SECRET", "")
+    if secret and not hmac.compare_digest(
+        request.headers.get("X-Webhook-Secret", ""), secret
+    ):
+        return jsonify({"error": "unauthorized"}), 401
+
+    from src.dialogflow import handle_webhook
+
+    payload = request.get_json(silent=True) or {}
+    return jsonify(handle_webhook(payload, get_engine))
 
 
 @app.route("/api/health")
