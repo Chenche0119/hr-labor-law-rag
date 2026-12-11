@@ -10,9 +10,12 @@ BOOKS_DIR = DATA_DIR / "books"
 CHROMA_DIR = ROOT_DIR / "chroma_db"
 
 # LLM (Anthropic Claude)
-LLM_MODEL = "claude-opus-4-8"
+LLM_MODEL = os.getenv("LLM_MODEL", "claude-opus-4-8")
 CLASSIFY_MAX_TOKENS = 16  # guardrail / router only emit YES-NO or A-B
-ANSWER_MAX_TOKENS = 8192  # must cover adaptive thinking + the visible answer
+ANSWER_MAX_TOKENS = int(os.getenv("ANSWER_MAX_TOKENS", "8192"))
+# Adaptive thinking makes answers slow. Dialogflow CX webhooks must reply
+# within 30s, so the Dialogflow deployment sets ANSWER_THINKING=0.
+ANSWER_THINKING = os.getenv("ANSWER_THINKING", "1") != "0"
 
 # Embedding (local sentence-transformers, multilingual)
 EMBED_MODEL_NAME = "BAAI/bge-m3"
@@ -20,6 +23,15 @@ EMBED_MODEL_NAME = "BAAI/bge-m3"
 # Retrieval confidence threshold (cosine distance; smaller is more relevant).
 # Calibrated for bge-m3: relevant queries score <=0.42, irrelevant ~0.58.
 CONFIDENCE_THRESHOLD = 0.5
+
+# Judgments added to type-B answers: at most N, and only those closer than
+# the distance cap (a judgment on an unrelated topic is worse than none).
+# The cap is a first guess from a few test queries; recalibrate with more data.
+JUDGMENT_TOP_K = 3
+JUDGMENT_MAX_DISTANCE = float(os.getenv("JUDGMENT_MAX_DISTANCE", "0.44"))
+# Articles cited by those judgments (related_laws) are added to the answer
+# context too, at most N, since a judgment is hard to read without them.
+JUDGMENT_LAW_LIMIT = 4
 
 # Vector index building
 BATCH_SIZE = 128

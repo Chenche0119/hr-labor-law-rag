@@ -234,6 +234,7 @@
     }
     .badge-laws { background: #dbeafe; color: #1e40af; }
     .badge-books { background: #d1fae5; color: #065f46; }
+    .badge-judgments { background: #fef3c7; color: #92400e; }
     .chunk-source { font-weight: 600; color: var(--text); }
     .chunk-dist { color: var(--text-muted); font-size: 11px; margin-left: auto; }
     .chunk-content { color: var(--text-muted); line-height: 1.5; }
@@ -599,8 +600,11 @@
       </button>`;
       html += `<div class="sources-list" id="${id}">`;
       for (const c of data.chunks) {
-        const badgeClass = c.collection === "laws" ? "badge-laws" : "badge-books";
-        const badgeLabel = c.collection === "laws" ? "📜 法條" : "📚 書籍";
+        const badge = {
+          laws: ["badge-laws", "📜 法條"],
+          judgments: ["badge-judgments", "⚖️ 判決"],
+        }[c.collection] || ["badge-books", "📚 書籍"];
+        const [badgeClass, badgeLabel] = badge;
         html += `<div class="source-chunk">
           <div class="chunk-header">
             <span class="chunk-badge ${badgeClass}">${badgeLabel}</span>

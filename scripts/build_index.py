@@ -1,4 +1,4 @@
-"""Build the ChromaDB vector store (laws + books).
+"""Build the ChromaDB vector store (laws + books + judgments).
 
 Uses local sentence-transformers embeddings (free).
 """
@@ -11,6 +11,7 @@ from sentence_transformers import SentenceTransformer
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.config import BATCH_SIZE, CHROMA_DIR, DATA_DIR, EMBED_MODEL_NAME
+from src.judgments import COLLECTION, load_judgments
 
 CHROMA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -83,6 +84,14 @@ def main():
         index_collection(chroma_client, model, "books", books)
     else:
         print(f"[INFO] no book data ({books_file}); skipping books collection")
+
+    judgments_file = DATA_DIR / "judgments.json"
+    if judgments_file.exists():
+        index_collection(
+            chroma_client, model, COLLECTION, load_judgments(judgments_file)
+        )
+    else:
+        print(f"[INFO] no judgment data ({judgments_file}); skipping")
 
 
 if __name__ == "__main__":
