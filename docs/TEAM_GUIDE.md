@@ -53,7 +53,7 @@ uv run python server.py
 uv run --no-project --with pytest python -m pytest tests -q
 ```
 
-預期全部通過。接著在網頁上問這幾題。每題會呼叫 Claude，約 10 到 20 秒，第一題要載入模型所以更慢。
+預期全部通過。接著在網頁上問這幾題。預設設定下每題約 30 秒（範疇外的問題 1 到 2 秒就會被擋下），第一題要載入模型所以更久。
 
 | 問題 | 預期 |
 |---|---|
@@ -102,6 +102,7 @@ Docker 用 `docker compose down`，uv 在伺服器的終端機按 `Ctrl+C`。
   LLM_MODEL=claude-sonnet-5-5
   ANSWER_THINKING=0
   ```
+- 伺服器預設監聽所有網路介面，同一個 Wi-Fi 的人用你的 IP 就能連進來提問，花的是你的額度。在共用網路上用 uv 版時，在 `.env` 加一行 `HOST=127.0.0.1`。Docker 版不要設 `HOST`，改在 `docker-compose.yml` 把 `ports` 的 `"${PORT:-5001}:${PORT:-5001}"` 改成 `"127.0.0.1:${PORT:-5001}:${PORT:-5001}"`。
 - `.env` 含你的金鑰，已被 `.gitignore` 排除。**不要提交到 Git、不要傳給別人。**
 - `WEBHOOK_SECRET` 只有 Dialogflow 版會用到，網頁版留空即可。
 - 本系統僅供資訊參考，不構成正式法律意見。
