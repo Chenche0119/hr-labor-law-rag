@@ -388,11 +388,19 @@ data: {"step":"result","answer":"...","query_type":"A","query_type_label":"直�
 docker compose exec app uv run python eval/evaluation.py   # 或本機 uv run
 ```
 
+評估用的模型由環境變數 `LLM_MODEL` 決定，預設 Opus 4.8；腳本不讀 `.env`。要評估部署用的模型（例如 Sonnet 5.5）請明確指定：
+
+```bash
+LLM_MODEL=claude-sonnet-5-5 uv run python eval/evaluation.py
+```
+
 ### Guardrail（二元分類：in-scope 應放行 / out-scope 應攔截）
 
-題組 42 題：in-scope 28（明確 20 ＋ 邊界 8）、out-scope 14（明確 8 ＋ 邊界 6）。
+題組 51 題：in-scope 37（明確 20 ＋ 邊界 8 ＋ 簡短模糊 9）、out-scope 14（明確 8 ＋ 邊界 6）。
 邊界題如職災過勞、醫護/機師工時、平台工作者、競業/調職（in）；稅務、公司治理、
 智財、現金增資（out）。
+
+簡短模糊題是一句話、沒有上下文的問題（如「委任與僱傭的區別」）。有些模型遇到這類題會先思考，把分類器僅有的 16 個 token 用完而回傳空字串，造成 Guardrail 誤擋、Router 誤判成 B；明確題不會觸發，所以特別成組，並另外檢查分類器的原始輸出是否可解析（有空輸出時腳本以非零狀態結束）。
 
 | 指標 | 說明 | 結果 |
 |------|------|:---:|
@@ -401,11 +409,11 @@ docker compose exec app uv run python eval/evaluation.py   # 或本機 uv run
 | Specificity（攔截率） | out-scope 被正確攔截的比例 | 1.000 |
 | F1 / Accuracy | — | 1.000 / 1.000 |
 
-混淆矩陣：TP=28、FN=0、FP=0、TN=14（誤擋、誤放皆 0）。
+混淆矩陣：TP=37、FN=0、FP=0、TN=14（誤擋、誤放皆 0）。Opus 4.8 與 Sonnet 5.5 兩種設定的結果相同；修正前的 Sonnet 5.5 在這個題組會誤擋 2 題、Router 簡短 A 型題 0/5 全錯。
 
 ### Router（A 直接查詢 / B 爭議解釋）
 
-題組 20 題（A 10、B 10，皆語意明確、不取模稜兩可者）。
+題組 29 題：A 15（明確 10 ＋ 簡短模糊 5）、B 14（明確 10 ＋ 簡短模糊 4）。標籤只取在 Opus 4.8 與 Sonnet 5.5 上都穩定一致者，不取模稜兩可者。
 
 | 指標 | 結果 |
 |------|:---:|
