@@ -79,7 +79,7 @@ def test_answer_has_plain_text_sources_and_disclaimer():
         chunks=[
             chunk("勞動基準法第38條"),
             chunk("勞動基準法第38條"),
-            chunk("《勞動法》第3章", "books"),
+            chunk("最高法院113年度台上字第2152號判決", "judgments"),
         ]
     )
     resp = handle_webhook(request("query_annual_leave", "特休"), lambda: engine)
@@ -87,18 +87,17 @@ def test_answer_has_plain_text_sources_and_disclaimer():
     assert "**" not in text
     assert text.count("勞動基準法第38條") == 1
     assert "📜 勞動基準法第38條" in text
-    assert "📚 《勞動法》第3章" in text
+    assert "⚖️ 最高法院113年度台上字第2152號判決" in text
     assert "不構成正式法律意見" in text
     params = resp["sessionInfo"]["parameters"]
     assert params["last_query_type"] == "A"
     assert params["last_intent_tag"] == "query_annual_leave"
 
 
-def test_sources_order_laws_judgments_books():
+def test_sources_order_laws_before_judgments():
     engine = FakeEngine(
         query_type="B",
         chunks=[
-            chunk("《勞動法》第3章", "books"),
             chunk("最高法院113年度台上字第2152號判決", "judgments"),
             chunk("勞動基準法第2條"),
         ],
@@ -107,9 +106,9 @@ def test_sources_order_laws_judgments_books():
         request("query_employment_relation", "外送員"), lambda: engine
     )
     lines = [
-        ln for ln in reply(resp).splitlines() if ln[:1] in {"📜", "⚖", "📚"}
+        ln for ln in reply(resp).splitlines() if ln[:1] in {"📜", "⚖"}
     ]
-    assert [ln[:1] for ln in lines] == ["📜", "⚖", "📚"]
+    assert [ln[:1] for ln in lines] == ["📜", "⚖"]
     assert "最高法院113年度台上字第2152號判決" in lines[1]
 
 

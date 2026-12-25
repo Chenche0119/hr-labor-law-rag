@@ -12,8 +12,6 @@ dependencies = [
     # Declared directly so the CPU-only index override below applies
     # (otherwise torch is only a transitive dep and the source is ignored).
     "torch>=2.12.0",
-    "python-docx>=1.1.0",
-    "pdfplumber>=0.10.0",
     "python-dotenv>=1.0.0",
 ]
 

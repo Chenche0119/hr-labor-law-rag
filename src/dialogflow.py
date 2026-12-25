@@ -6,7 +6,7 @@ engine is run:
 
 - query_* tags: Dialogflow already classified the question, so Guardrail and
   Router are skipped. A-type intents search the law collection (with the
-  confidence threshold); the B-type intent searches books + laws.
+  confidence threshold); the B-type intent searches laws + judgments.
 - ``fallback``: the no-match path. The full pipeline runs, so the Guardrail
   decides between "out of scope" and a general labor-law answer.
 
@@ -48,8 +48,8 @@ def to_plain_text(md: str) -> str:
 
 
 def format_sources(chunks: list) -> str:
-    """One line per distinct source: laws, then judgments, then books."""
-    icons = {"laws": "📜", "judgments": "⚖️", "books": "📚"}
+    """One line per distinct source: laws, then judgments."""
+    icons = {"laws": "📜", "judgments": "⚖️"}
     order = list(icons)
     seen: set[str] = set()
     lines: list[str] = []
@@ -62,7 +62,7 @@ def format_sources(chunks: list) -> str:
         if c.source in seen:
             continue
         seen.add(c.source)
-        lines.append(f"{icons.get(c.collection, '📚')} {c.source}")
+        lines.append(f"{icons.get(c.collection, '📄')} {c.source}")
     return "\n".join(lines)
 
 

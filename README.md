@@ -2,7 +2,7 @@
 
 > RAG-Based Legal Information System for Taiwan Labor Law
 
-以 RAG（Retrieval-Augmented Generation）技術為核心，結合全國法規資料庫、勞工法教授著作與法院判決，提供企業 HR 人員自然語言勞工法規查詢服務。
+以 RAG（Retrieval-Augmented Generation）技術為核心，結合全國法規資料庫與法院判決，提供企業 HR 人員自然語言勞工法規查詢服務。
 
 ---
 
@@ -12,7 +12,7 @@
 
 > 線上版部署於 Google Cloud Run（為降低成本採較小 embedding 模型、`min-instances=0`），
 > 休眠後首次開啟需稍候初始化，僅供快速試玩。
-> **完整版（bge-m3 檢索 + Claude Opus 4.8 + 書籍庫 + 判決庫）以下方本地 Docker 版為準。**
+> **完整版（bge-m3 檢索 + Claude Opus 4.8 + 判決庫）以下方本地 Docker 版為準。**
 > GCP 部署細節由團隊另行補充。
 
 ---
@@ -29,8 +29,8 @@
 ├──────────────────────┬───────────────────────────────────────────────────┤
 │                      │                                                   │
 │  查詢流程              │        您好，我是 HR 勞動法規查詢 AI                  │
-│  ────────────        │  請用自然語言提問，我將從法條庫與學術                    │
-│  1  Guardrail        │  著作中為您查詢準確的勞工法規資訊。                      │
+│  ────────────        │  請用自然語言提問，我將從法條庫與法院                    │
+│  1  Guardrail        │  判決中為您查詢準確的勞工法規資訊。                      │
 │  2  Router           │                                                   │
 │  3  檢索             │  ┌─────────────────────────────────────────────┐   │
 │  4  信心門檻          │  │  特休假幾天？計算方式是什麼？                     │  │
@@ -39,7 +39,7 @@
 │  資料來源              │  ├─────────────────────────────────────────────┤  │
 │  ────────────        │  │  承攬跟僱傭關係怎麼區分？                        │  │
 │  📜  法條庫           │  ├─────────────────────────────────────────────┤  │
-│  📚  書籍庫           │  │  雇主可以單方面調降薪資嗎？                      │  │
+│                      │  │  雇主可以單方面調降薪資嗎？                      │  │
 │  ⚖️  判決庫           │  └─────────────────────────────────────────────┘  │
 │                      ├───────────────────────────────────────────────────┤
 │  [ 清除對話紀錄 ]    │  請輸入勞工法規問題...                    [ ➤ ]  │
@@ -55,7 +55,7 @@
 - **智慧路由（Router）**：自動判斷 A／B 型，選擇最適合的檢索策略
 - **信心門檻**：A 型若無高度相關法條，回覆「無明確規定」而非硬掰（避免幻覺）
 - **即時流程進度**：SSE 串流，側欄逐步顯示每個關卡的真實狀態與耗時
-- **來源可追溯**：每個回答附上引用的法條條號（📜）、判決案號（⚖️）或書籍章節（📚）
+- **來源可追溯**：每個回答附上引用的法條條號（📜）、判決案號（⚖️）
 - **判決輔助**：B 型問題會附上最相關的法院判決與其引用的法條，並標明判決是「確定」或「非終局（發回更審）」，見 [判決庫](#判決庫)
 - **本地免費 Embedding**：bge-m3 本地執行，無需付費嵌入 API（生成採 Claude API）
 - **體驗細節**：回答以 Markdown 渲染；對話以 localStorage 保存，重新整理不消失
@@ -75,12 +75,12 @@ flowchart TD
     G -->|否| OOS["超出服務範疇<br/>(out_of_scope)"]
     G -->|是| R{"Router（route · LLM）<br/>A 型 or B 型？"}
     R -->|"A 直接查詢"| EA["Embedding (bge-m3) ＋ 檢索<br/>法條庫（386 條）→ Top-5"]
-    R -->|"B 爭議解釋"| EB["Embedding (bge-m3) ＋ 檢索<br/>書籍庫（5 本）Top-5 ＋ 法條庫 Top-2<br/>判決庫（99 件）Top-3 ＋ 判決引用法條"]
-    EA --> C{"信心門檻<br/>cosine 距離 ≤ 0.5？"}
+    R -->|"B 爭議解釋"| EB["Embedding (bge-m3) ＋ 檢索<br/>法條庫 Top-2<br/>判決庫（99 件）Top-5 ＋ 判決引用法條"]
+    EA --> C{"信心門檻<br/>cosine 距離 ≤ 0.40？"}
     C -->|否| NL["無明確規定<br/>(no_law)"]
     C -->|是| GEN["LLM 生成<br/>Claude Opus 4.8"]
     EB --> GEN
-    GEN --> ANS["白話回答 ＋ 來源（📜 法條／⚖️ 判決／📚 書籍）"]
+    GEN --> ANS["白話回答 ＋ 來源（📜 法條／⚖️ 判決）"]
 ```
 
 ### 系統架構
@@ -93,7 +93,7 @@ flowchart LR
         E --> GR["guardrail.py"]
         E --> RT["router.py"]
         E --> EMB["bge-m3<br/>本地嵌入"]
-        E --> DB[("ChromaDB<br/>法條庫 386 條 ＋ 書籍庫 5 本 ＋ 判決庫 99 件")]
+        E --> DB[("ChromaDB<br/>法條庫 386 條 ＋ 判決庫 99 件")]
     end
     U <-->|"HTTP / SSE"| S
     E -->|"Anthropic API"| LLM["Claude Opus 4.8"]
@@ -104,7 +104,7 @@ flowchart LR
 | 類型 | 定義 | 範例 | 檢索策略 |
 |------|------|------|---------|
 | A 直接查詢型 | 問特定法條、數字、明確規定 | 「特休幾天？」「加班費怎麼算？」 | 只查法條庫，套用信心門檻 |
-| B 爭議解釋型 | 問模糊地帶、實務見解、身份界定 | 「承攬與僱傭如何區分？」 | 書籍庫 Top-5 + 法條庫 Top-2 + 判決庫（距離門檻內至多 3 件）及其引用法條 |
+| B 爭議解釋型 | 問模糊地帶、實務見解、身份界定 | 「承攬與僱傭如何區分？」 | 法條庫 Top-2 + 判決庫（距離門檻內至多 5 件）及其引用法條 |
 
 ---
 
@@ -117,7 +117,7 @@ flowchart LR
 | API 串流 | Server-Sent Events | `/api/query` 逐步串流管線進度與最終結果 |
 | LLM | Claude API（Opus 4.8） | Guardrail／Router／生成皆用；需 API Key |
 | Embedding | sentence-transformers + BAAI/bge-m3 | **本地免費**，多語言檢索 SOTA，1024 維、支援 8192 tokens（約 2.3GB） |
-| 向量資料庫 | ChromaDB | 本地持久化（cosine）；法條庫、書籍庫、判決庫三個 collection |
+| 向量資料庫 | ChromaDB | 本地持久化（cosine）；法條庫、判決庫兩個 collection |
 | 容器化 | Docker + Compose | 單容器一鍵啟動；CPU-only PyTorch、預載模型、首次自動建索引 |
 
 ---
@@ -133,10 +133,6 @@ flowchart LR
 - 性別平等工作法
 - 勞工保險條例
 - 民法（僅收錄僱傭第 482 至 489 條、承攬第 490 至 514 條、委任第 528 至 552 條，用來回答「委任、承攬與僱傭如何區分」，也是判決常引用的條文）
-
-### 書籍庫（需自行準備）
-
-將勞工法教授著作（`.docx` 或 `.pdf` 格式）放入 `data/books/` 目錄，執行 `process_books.py` 後自動切割入庫。
 
 ### 判決庫
 
@@ -161,7 +157,7 @@ flowchart LR
 
 **檢索方式**（僅 B 型問題）
 
-1. 取判決庫最相近的 3 件，距離超過 `JUDGMENT_MAX_DISTANCE`（預設 0.44，cosine）的捨棄，避免塞入不相關的判決。
+1. 取判決庫最相近的 5 件，距離超過 `JUDGMENT_MAX_DISTANCE`（預設 0.44，cosine）的捨棄，避免塞入不相關的判決。
 2. 這些判決引用的法條（如「勞動基準法第2條」）若不在已檢索的法條裡，一併從法條庫補進來，至多 `JUDGMENT_LAW_LIMIT`（預設 4）條。判決引用的民法、施行細則等法條庫沒有的法規會略過。
 3. 回答時由 LLM 寫出案號，並依資料註明判決是確定或非終局；判決與問題無關時不引用。
 
@@ -192,8 +188,6 @@ docker compose up --build
 - 嵌入模型（BAAI/bge-m3）已預先打包進 image，首次啟動無需等待下載。
 - image 採 **CPU-only PyTorch**（移除整套 CUDA），體積約 9GB（原 CUDA 版約 18GB）；如需 GPU 推論需自行調整 torch 來源。
 - 啟動時以 `HF_HUB_OFFLINE=1` 從打包好的快取載入模型，避免網路不穩時卡住。
-- 加入書籍庫：將檔案放入 `data/books/` 後，於容器內執行
-  `docker compose exec app uv run python scripts/process_books.py && docker compose exec app uv run python scripts/build_index.py`。
 
 ---
 
@@ -276,39 +270,6 @@ docker compose restart app
 
 ---
 
-## 書籍資料建置（選用）
-
-加入勞工法教授著作（.docx / .pdf）可提升 B 型（爭議解釋）問題的回答品質。
-檔名會作為來源標籤（顯示為《檔名》），請取有意義的書名。docx 能偵測章節標題、
-metadata 較完整，有 docx 版優先用 docx。
-
-**Docker（推薦）**
-
-```bash
-# 1. 將書籍檔案放入 data/books/（會自動掛載進容器）
-mkdir -p data/books
-cp 你的書籍.pdf data/books/
-
-# 2. 切割成 chunk（不需模型）
-docker compose exec app uv run python scripts/process_books.py
-
-# 3. 建立書籍向量索引（用 bge-m3；已索引的法條會自動略過）
-docker compose exec app uv run python scripts/build_index.py
-
-# 4. 重啟讓服務載入新的書籍庫
-docker compose restart app
-```
-
-**本機 uv**
-
-```bash
-mkdir -p data/books && cp 你的書籍.docx data/books/
-uv run python scripts/process_books.py
-uv run python scripts/build_index.py
-```
-
----
-
 ## 專案結構
 
 ```
@@ -332,7 +293,6 @@ hr-labor-law-rag/
 │   └── rag_engine.py          # 核心引擎：檢索 → 信心門檻 → LLM 生成
 ├── scripts/
 │   ├── download_laws.py       # 爬取全國法規資料庫
-│   ├── process_books.py       # 處理書籍 Word/PDF → chunk
 │   ├── preload_model.py       # 建置時預載嵌入模型
 │   └── build_index.py         # 建立 ChromaDB 向量索引
 ├── tests/                     # 單元測試（判決載入與引用法條對應等）
@@ -341,7 +301,6 @@ hr-labor-law-rag/
 └── data/
     ├── laws/                  # 法條 JSON（自動產生）
     ├── judgments.json         # 判決資料（納入版控）
-    └── books/                 # 書籍原始檔（手動放入，不納版控）
 ```
 
 ---
@@ -368,7 +327,7 @@ data: {"step":"result","answer":"...","query_type":"A","query_type_label":"直�
 
 事件類型：`guardrail` / `router` / `retrieve` / `confidence` / `generate`（含
 `status: running|done|skipped`），最後一筆為 `result`（完整答案與來源），錯誤為
-`{"step":"error","error":...}`。`chunks` 裡每筆的 `collection` 為 `laws`、`books` 或 `judgments`；B 型的 `retrieve` 事件 `scope` 為 `books+laws+judgments`。
+`{"step":"error","error":...}`。`chunks` 裡每筆的 `collection` 為 `laws` 或 `judgments`；B 型的 `retrieve` 事件 `scope` 為 `laws+judgments`。
 
 ### `GET /api/health`
 

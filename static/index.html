@@ -233,7 +233,6 @@
       font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 10px;
     }
     .badge-laws { background: #dbeafe; color: #1e40af; }
-    .badge-books { background: #d1fae5; color: #065f46; }
     .badge-judgments { background: #fef3c7; color: #92400e; }
     .chunk-source { font-weight: 600; color: var(--text); }
     .chunk-dist { color: var(--text-muted); font-size: 11px; margin-left: auto; }
@@ -396,7 +395,7 @@
       <div class="step-num">3</div>
       <div class="step-text">
         <strong>檢索</strong>
-        <span>A型查法條庫；B型查書籍庫＋法條庫＋判決庫</span>
+        <span>A型查法條庫；B型查法條庫＋判決庫</span>
         <span class="step-result"></span>
       </div>
     </div>
@@ -425,10 +424,6 @@
       勞動基準法、勞工退休金條例、性別平等工作法、勞工保險條例
     </div>
     <div class="source-item">
-      📚 <strong>書籍庫</strong><br>
-      勞工法教授著作 5 本（條文解釋、案例分析、實務見解）
-    </div>
-    <div class="source-item">
       ⚖️ <strong>判決庫</strong><br>
       法院勞資爭議判決（承攬認定、競業禁止、資遣、職災等），標示確定或非終局
     </div>
@@ -447,7 +442,7 @@
       <div class="empty-state" id="emptyState">
         <div class="icon">⚖️</div>
         <h3>您好，我是HR勞動法規查詢AI</h3>
-        <p>請用自然語言提問，我將從法條庫、學術著作與法院判決中為您查詢準確的勞工法規資訊。</p>
+        <p>請用自然語言提問，我將從法條庫與法院判決中為您查詢準確的勞工法規資訊。</p>
         <div class="example-qs">
           <button class="example-q" onclick="sendExample(this)">特休假幾天？計算方式是什麼？</button>
           <button class="example-q" onclick="sendExample(this)">加班費如何計算？</button>
@@ -479,7 +474,7 @@
       <tr><td>系統名稱</td><td>企業HR勞動法規查詢AI</td></tr>
       <tr><td>RAG 架構</td><td>Advanced RAG + Modular RAG 路由設計</td></tr>
       <tr><td>Embedding</td><td>BAAI/bge-m3（本地）</td></tr>
-      <tr><td>向量資料庫</td><td>ChromaDB（法條庫＋書籍庫＋判決庫）</td></tr>
+      <tr><td>向量資料庫</td><td>ChromaDB（法條庫＋判決庫）</td></tr>
       <tr><td>LLM</td><td>Claude Opus 4.8</td></tr>
       <tr><td>前端框架</td><td>原生 HTML / CSS / JavaScript</td></tr>
       <tr><td>後端框架</td><td>Flask</td></tr>
@@ -610,7 +605,7 @@
         const badge = {
           laws: ["badge-laws", "📜 法條"],
           judgments: ["badge-judgments", "⚖️ 判決"],
-        }[c.collection] || ["badge-books", "📚 書籍"];
+        }[c.collection] || ["badge-laws", "📄 來源"];
         const [badgeClass, badgeLabel] = badge;
         html += `<div class="source-chunk">
           <div class="chunk-header">
@@ -681,7 +676,7 @@
         if (ev.status === "running") setStep("step-retrieve","running","檢索中…");
         else setStep("step-retrieve","done", ev.scope === "laws"
           ? `查到 ${ev.count} 筆（法條庫）`
-          : `查到 ${ev.count} 筆（書籍庫＋法條庫＋判決庫）`);
+          : `查到 ${ev.count} 筆（法條庫＋判決庫）`);
         break;
       case "confidence":
         if (ev.status === "running") setStep("step-confidence","running","評估中…");

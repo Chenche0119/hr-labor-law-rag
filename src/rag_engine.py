@@ -68,7 +68,6 @@ class RAGEngine:
         self.embed_model = get_embed_model()
         self.chroma = chromadb.PersistentClient(path=str(CHROMA_DIR))
         self._laws_col = None
-        self._books_col = None
         self._judgments_col = None
 
     @property
@@ -86,14 +85,6 @@ class RAGEngine:
                 "laws", metadata={"hnsw:space": "cosine"}
             )
         return self._laws_col
-
-    @property
-    def books_col(self):
-        if self._books_col is None:
-            self._books_col = self.chroma.get_or_create_collection(
-                "books", metadata={"hnsw:space": "cosine"}
-            )
-        return self._books_col
 
     def _embed(self, text: str) -> list[float]:
         return self.embed_model.encode(text).tolist()
@@ -143,9 +134,6 @@ class RAGEngine:
         return self._query_col(self.laws_col, embedding, n=5, collection="laws")
 
     def retrieve_type_b(self, embedding: list[float]) -> list[RetrievedChunk]:
-        books = self._query_col(
-            self.books_col, embedding, n=5, collection="books"
-        )
         laws = self._query_col(
             self.laws_col, embedding, n=2, collection="laws"
         )
@@ -162,7 +150,7 @@ class RAGEngine:
         cited = self._cited_laws(
             embedding, judgments, have={c.source for c in laws}
         )
-        return books + laws + cited + judgments
+        return laws + cited + judgments
 
     def _cited_laws(
         self,
@@ -306,7 +294,7 @@ class RAGEngine:
                 "step": "retrieve",
                 "status": "done",
                 "count": len(chunks),
-                "scope": "books+laws+judgments",
+                "scope": "laws+judgments",
             }
             yield {"step": "confidence", "status": "skipped"}
 
