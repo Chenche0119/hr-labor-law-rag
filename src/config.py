@@ -20,8 +20,9 @@ ANSWER_THINKING = os.getenv("ANSWER_THINKING", "1") != "0"
 EMBED_MODEL_NAME = "BAAI/bge-m3"
 
 # Retrieval confidence threshold (cosine distance; smaller is more relevant).
-# Calibrated for bge-m3: relevant queries score <=0.42, irrelevant ~0.58.
-CONFIDENCE_THRESHOLD = 0.5
+# Set from the eval threshold scan (A vs no-law questions): 0.36-0.40 had no
+# false refusal and let one no-law question through.
+CONFIDENCE_THRESHOLD = 0.40
 
 # Judgments added to type-B answers: at most N, and only those closer than
 # the distance cap (a judgment on an unrelated topic is worse than none).

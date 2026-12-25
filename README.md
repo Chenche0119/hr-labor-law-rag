@@ -76,7 +76,7 @@ flowchart TD
     G -->|是| R{"Router（route · LLM）<br/>A 型 or B 型？"}
     R -->|"A 直接查詢"| EA["Embedding (bge-m3) ＋ 檢索<br/>法條庫（386 條）→ Top-5"]
     R -->|"B 爭議解釋"| EB["Embedding (bge-m3) ＋ 檢索<br/>法條庫 Top-2<br/>判決庫（99 件）Top-5 ＋ 判決引用法條"]
-    EA --> C{"信心門檻<br/>cosine 距離 ≤ 0.5？"}
+    EA --> C{"信心門檻<br/>cosine 距離 ≤ 0.40？"}
     C -->|否| NL["無明確規定<br/>(no_law)"]
     C -->|是| GEN["LLM 生成<br/>Claude Opus 4.8"]
     EB --> GEN
