@@ -10,7 +10,7 @@
 | `query_overtime_pay` 查詢加班費 | `query_overtime_pay` | A 型 |
 | `query_termination` 查詢資遣與終止契約 | `query_termination` | A 型 |
 | `query_wage_adjustment` 查詢薪資調整 | `query_wage_adjustment` | A 型 |
-| `query_employment_relation` 僱傭關係界定 | `query_employment_relation` | B 型：書籍庫 Top-5 + 法條庫 Top-2 + 判決庫最多 3 筆（距離 0.44 以內才採用），不設信心門檻 |
+| `query_employment_relation` 僱傭關係界定 | `query_employment_relation` | B 型：法條庫 Top-2 + 判決庫最多 5 筆（距離 0.44 以內才採用），不設信心門檻 |
 | 無法匹配（no-match，即 ES 的 Default Fallback Intent） | `fallback` | 跑完整管線：先 Guardrail；範疇外直接回覆並引導重問，範疇內再由 Router 分 A/B 回答 |
 
 說明：
@@ -93,7 +93,7 @@ uv run --no-project --with google-cloud-dialogflow-cx \
 | 輸入 | 預期 |
 |---|---|
 | 年資滿一年有幾天特休？ | `query_annual_leave`，附勞基法第 38 條 |
-| 外送員算不算勞工？ | `query_employment_relation`，引用書籍與法條 |
+| 外送員算不算勞工？ | `query_employment_relation`，引用法條與判決 |
 | 今天天氣如何？ | 無匹配 → Guardrail 攔截，回覆範疇外並列出範例問題 |
 | 職場性騷擾怎麼申訴？ | 無匹配 → Guardrail 放行，走完整管線回答 |
 

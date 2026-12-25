@@ -1,4 +1,4 @@
-"""Build the ChromaDB vector store (laws + books + judgments).
+"""Build the ChromaDB vector store (laws + judgments).
 
 Uses local sentence-transformers embeddings (free).
 """
@@ -76,14 +76,6 @@ def main():
             f"[WARN] {laws_file} not found; "
             "run scripts/download_laws.py first"
         )
-
-    books_file = DATA_DIR / "books" / "processed_books.json"
-    if books_file.exists():
-        with open(books_file, encoding="utf-8") as f:
-            books = json.load(f)
-        index_collection(chroma_client, model, "books", books)
-    else:
-        print(f"[INFO] no book data ({books_file}); skipping books collection")
 
     judgments_file = DATA_DIR / "judgments.json"
     if judgments_file.exists():

@@ -76,7 +76,6 @@ uv run python scripts/build_index.py
   [OK] laws: 386 items total
   [OK] judgments: 99 items total
   ```
-  中間那行 `no book data ... skipping books collection` 是正常的，目前沒有書籍資料。
 
 ## 5. 啟動
 

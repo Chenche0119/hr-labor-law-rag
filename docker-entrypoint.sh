@@ -21,8 +21,7 @@ PY
 }
 
 # Bootstrap when the vector store has no laws indexed. Laws are crawled
-# automatically; books are optional (mount PDFs into data/books and run
-# scripts/process_books.py to include them).
+# automatically.
 if [ ! -f /app/data/laws/all_laws.json ] || [ "$(laws_count)" = "0" ]; then
     echo "[entrypoint] empty vector store — bootstrapping..."
 

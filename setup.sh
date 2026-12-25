@@ -21,7 +21,7 @@ else
 fi
 
 echo "[3/3] 確認目錄結構..."
-mkdir -p data/laws data/books chroma_db
+mkdir -p data/laws chroma_db
 
 echo ""
 echo "=== 安裝完成 ==="
@@ -29,6 +29,5 @@ echo ""
 echo "接下來的步驟："
 echo "  1. 編輯 .env 填入 ANTHROPIC_API_KEY"
 echo "  2. 下載法條：uv run python scripts/download_laws.py"
-echo "  3. 放入書籍檔案至 data/books/ 後執行：uv run python scripts/process_books.py"
-echo "  4. 建立向量索引：uv run python scripts/build_index.py"
-echo "  5. 啟動系統：uv run python server.py"
+echo "  3. 建立向量索引：uv run python scripts/build_index.py"
+echo "  4. 啟動系統：uv run python server.py"

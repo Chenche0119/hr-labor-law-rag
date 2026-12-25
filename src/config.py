@@ -6,7 +6,6 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).parent.parent
 DATA_DIR = ROOT_DIR / "data"
 LAWS_DIR = DATA_DIR / "laws"
-BOOKS_DIR = DATA_DIR / "books"
 CHROMA_DIR = ROOT_DIR / "chroma_db"
 
 # LLM (Anthropic Claude)
@@ -27,7 +26,7 @@ CONFIDENCE_THRESHOLD = 0.5
 # Judgments added to type-B answers: at most N, and only those closer than
 # the distance cap (a judgment on an unrelated topic is worse than none).
 # The cap is a first guess from a few test queries; recalibrate with more data.
-JUDGMENT_TOP_K = 3
+JUDGMENT_TOP_K = 5
 JUDGMENT_MAX_DISTANCE = float(os.getenv("JUDGMENT_MAX_DISTANCE", "0.44"))
 # Articles cited by those judgments (related_laws) are added to the answer
 # context too, at most N, since a judgment is hard to read without them.
@@ -35,10 +34,6 @@ JUDGMENT_LAW_LIMIT = 4
 
 # Vector index building
 BATCH_SIZE = 128
-
-# Book chunking
-CHUNK_SIZE = 400  # target characters per chunk
-OVERLAP = 50  # overlapping characters between chunks
 
 # Law crawler
 TARGET_LAWS = [
